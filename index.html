@@ -442,6 +442,7 @@
         /* Category detail row */
         .cat-row { display: flex; align-items: center; justify-content: space-between; padding: 0.65rem 0; border-bottom: 1px solid #f0f4fa; }
         .cat-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+        @keyframes pulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.1);opacity:0.8} }
     </style>
 </head>
 <body>
@@ -477,6 +478,7 @@
         </div>
         <button class="nav-fab" id="fab-btn" title="Novo Lançamento"><i class="fas fa-plus"></i></button>
         <button class="nav-item active" data-view="home"><i class="fas fa-home"></i><span>Início</span></button>
+        <button class="nav-item" data-view="scan"><i class="fas fa-camera"></i><span>Digitalizar</span></button>
         <button class="nav-item" data-view="transactions"><i class="fas fa-list"></i><span>Lançamentos</span></button>
         <button class="nav-item" data-view="goals"><i class="fas fa-bullseye"></i><span>Objetivos</span></button>
         <button class="nav-item" data-view="analysis"><i class="fas fa-chart-pie"></i><span>Análises</span></button>
@@ -504,7 +506,11 @@
                     </div>
                 </div>
                 <!-- Quick Actions -->
-                <div class="quick-actions">
+                <div class="quick-actions" style="grid-template-columns:repeat(5,1fr)">
+                    <button class="quick-action" data-view="scan">
+                        <div class="quick-action-icon" style="background:rgba(245,197,24,0.25)"><i class="fas fa-camera" style="color:var(--yellow)"></i></div>
+                        <span>Digitalizar</span>
+                    </button>
                     <button class="quick-action" data-view="transactions">
                         <div class="quick-action-icon"><i class="fas fa-receipt"></i></div>
                         <span>Lançamentos</span>
@@ -557,31 +563,6 @@
                         <div class="stat-icon" style="background:#f3e8ff"><i class="fas fa-percent" style="color:#7c3aed;font-size:0.8rem"></i></div>
                         <div class="stat-val" id="savings-rate" style="color:#7c3aed">0%</div>
                         <div class="stat-lbl">Poupança</div>
-                    </div>
-                </div>
-
-                <!-- Nav circles (tab-like) -->
-                <p class="section-title">Explorar</p>
-                <div class="nav-circles" style="margin-bottom:1rem">
-                    <div class="nav-circle">
-                        <button class="nav-circle-btn" data-view="home"><i class="fas fa-home"></i></button>
-                        <span>Visão Geral</span>
-                    </div>
-                    <div class="nav-circle">
-                        <button class="nav-circle-btn" data-view="transactions"><i class="fas fa-list-ul"></i></button>
-                        <span>Lançamentos</span>
-                    </div>
-                    <div class="nav-circle">
-                        <button class="nav-circle-btn" data-view="categories-view"><i class="fas fa-tags"></i></button>
-                        <span>Categorias</span>
-                    </div>
-                    <div class="nav-circle">
-                        <button class="nav-circle-btn" data-view="goals"><i class="fas fa-star"></i></button>
-                        <span>Objetivos</span>
-                    </div>
-                    <div class="nav-circle">
-                        <button class="nav-circle-btn" data-view="analysis"><i class="fas fa-chart-pie"></i></button>
-                        <span>Análises</span>
                     </div>
                 </div>
 
@@ -788,6 +769,116 @@
                     <div class="stat-card"><div class="stat-icon" style="background:#dcfce7"><i class="fas fa-arrow-down" style="color:#16a34a;font-size:0.8rem"></i></div><div class="stat-val green" id="analysis-income">R$ 0</div><div class="stat-lbl">Receita (mês)</div></div>
                     <div class="stat-card"><div class="stat-icon" style="background:#fee2e2"><i class="fas fa-arrow-up" style="color:#dc2626;font-size:0.8rem"></i></div><div class="stat-val red" id="analysis-expenses">R$ 0</div><div class="stat-lbl">Despesas (mês)</div></div>
                 </div>
+            </div>
+        </div>
+
+        <!-- ════ SCAN VIEW ════ -->
+        <div id="view-scan" class="page-view" style="flex-direction:column">
+            <div class="page-header">
+                <button class="back-btn" onclick="navigate('home')"><i class="fas fa-arrow-left"></i></button>
+                <h2>Digitalizar Documento</h2>
+            </div>
+            <div class="page-body">
+
+                <!-- STEP 1: Upload -->
+                <div id="scan-step-upload">
+                    <div id="scan-drop-area" style="border:2.5px dashed #cbd5e0;border-radius:20px;padding:2.5rem 1.5rem;text-align:center;cursor:pointer;transition:border-color 0.2s;margin-bottom:1rem;background:white">
+                        <div style="width:64px;height:64px;background:var(--yellow);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;box-shadow:0 4px 16px rgba(245,197,24,0.4)">
+                            <i class="fas fa-camera" style="font-size:1.5rem;color:var(--navy)"></i>
+                        </div>
+                        <p style="font-size:1rem;font-weight:800;color:var(--text-dark);margin-bottom:0.4rem">Tirar foto ou enviar arquivo</p>
+                        <p style="font-size:0.8rem;color:var(--text-light);margin-bottom:1.25rem">Nota fiscal, cupom, recibo ou qualquer documento com valor e data</p>
+                        <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap">
+                            <label style="padding:0.65rem 1.25rem;background:var(--navy);color:white;border-radius:12px;font-size:0.82rem;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:0.4rem">
+                                <i class="fas fa-camera"></i> Câmera
+                                <input type="file" id="scan-camera-input" accept="image/*" capture="environment" style="display:none">
+                            </label>
+                            <label style="padding:0.65rem 1.25rem;background:#f0f4fa;color:var(--navy);border-radius:12px;font-size:0.82rem;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:0.4rem;border:2px solid #e2e8f0">
+                                <i class="fas fa-folder-open"></i> Galeria / Arquivo
+                                <input type="file" id="scan-file-input" accept="image/*,application/pdf" style="display:none">
+                            </label>
+                        </div>
+                    </div>
+                    <!-- Preview -->
+                    <div id="scan-preview-wrap" class="hidden" style="position:relative;margin-bottom:1rem">
+                        <img id="scan-preview-img" style="width:100%;border-radius:16px;box-shadow:0 4px 16px rgba(13,27,46,0.12);max-height:320px;object-fit:contain;background:#f0f4fa">
+                        <button id="scan-remove-btn" style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,0.55);color:white;border:none;border-radius:50%;width:30px;height:30px;cursor:pointer;font-size:0.8rem"><i class="fas fa-times"></i></button>
+                    </div>
+                    <button id="scan-analyze-btn" class="yellow-btn hidden"><i class="fas fa-magic"></i> Analisar Documento</button>
+                </div>
+
+                <!-- STEP 2: Analyzing -->
+                <div id="scan-step-analyzing" class="hidden" style="text-align:center;padding:3rem 1rem">
+                    <div style="width:72px;height:72px;border-radius:50%;background:var(--yellow);display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem;animation:pulse 1.2s infinite">
+                        <i class="fas fa-search" style="font-size:1.6rem;color:var(--navy)"></i>
+                    </div>
+                    <p style="font-size:1rem;font-weight:800;color:var(--text-dark);margin-bottom:0.35rem">Lendo o documento...</p>
+                    <p style="font-size:0.8rem;color:var(--text-light)">Identificando valores, datas e categorias</p>
+                </div>
+
+                <!-- STEP 3: Confirm -->
+                <div id="scan-step-confirm" class="hidden">
+                    <div style="background:linear-gradient(135deg,var(--navy),var(--navy-light));border-radius:18px;padding:1rem 1.25rem;margin-bottom:1rem;display:flex;align-items:center;gap:0.75rem">
+                        <div style="width:36px;height:36px;background:var(--yellow);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="fas fa-check" style="color:var(--navy);font-size:0.9rem"></i></div>
+                        <div>
+                            <p style="color:white;font-size:0.85rem;font-weight:800;margin-bottom:0.1rem">Documento lido com sucesso!</p>
+                            <p style="color:rgba(255,255,255,0.65);font-size:0.72rem">Verifique os dados e confirme o lançamento</p>
+                        </div>
+                    </div>
+
+                    <!-- Scanned thumbnail -->
+                    <div id="scan-confirm-thumb-wrap" style="margin-bottom:1rem">
+                        <img id="scan-confirm-thumb" style="width:100%;max-height:180px;object-fit:contain;border-radius:14px;background:#f0f4fa;border:2px dashed #cbd5e0">
+                    </div>
+
+                    <div class="form-card">
+                        <p style="font-size:0.88rem;font-weight:800;color:var(--text-dark);margin-bottom:0.85rem">Confirmar Lançamento</p>
+                        <div class="form-grid">
+                            <div>
+                                <label class="form-label">Tipo</label>
+                                <select id="scan-type" class="form-select">
+                                    <option value="expense">Despesa</option>
+                                    <option value="income">Receita</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="form-label">Data</label>
+                                <input type="date" id="scan-date" class="form-input">
+                            </div>
+                            <div>
+                                <label class="form-label">Valor (R$)</label>
+                                <input type="number" step="0.01" id="scan-amount" class="form-input" placeholder="0,00">
+                            </div>
+                            <div>
+                                <label class="form-label">Categoria</label>
+                                <select id="scan-category" class="form-select"></select>
+                            </div>
+                        </div>
+                        <div style="margin-bottom:0.75rem">
+                            <label class="form-label">Descrição</label>
+                            <input type="text" id="scan-description" class="form-input" placeholder="Ex: Almoço, Farmácia...">
+                        </div>
+                        <!-- Raw reading -->
+                        <div id="scan-raw-wrap" style="background:#f8fafc;border-radius:12px;padding:0.85rem;margin-bottom:0.85rem">
+                            <p style="font-size:0.7rem;font-weight:700;color:var(--text-light);margin-bottom:0.35rem"><i class="fas fa-file-alt"></i> Texto lido do documento</p>
+                            <p id="scan-raw-text" style="font-size:0.75rem;color:var(--text-mid);line-height:1.5;white-space:pre-wrap;max-height:100px;overflow-y:auto"></p>
+                        </div>
+                        <button class="yellow-btn" id="scan-confirm-btn"><i class="fas fa-check"></i> Confirmar Lançamento</button>
+                        <button id="scan-retry-btn" style="width:100%;margin-top:0.6rem;padding:0.7rem;background:transparent;border:2px solid #e2e8f0;border-radius:14px;font-family:'Nunito',sans-serif;font-weight:700;font-size:0.85rem;color:var(--text-mid);cursor:pointer">
+                            <i class="fas fa-redo"></i> Digitalizar outro documento
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Error -->
+                <div id="scan-step-error" class="hidden" style="text-align:center;padding:2rem 1rem">
+                    <div style="width:60px;height:60px;background:#fee2e2;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem">
+                        <i class="fas fa-exclamation-triangle" style="font-size:1.3rem;color:#ef4444"></i>
+                    </div>
+                    <p id="scan-error-msg" style="font-size:0.85rem;color:var(--text-dark);font-weight:700;margin-bottom:1rem">Não foi possível ler o documento.</p>
+                    <button onclick="resetScan()" class="yellow-btn" style="max-width:220px;margin:0 auto"><i class="fas fa-redo"></i> Tentar novamente</button>
+                </div>
+
             </div>
         </div>
 
@@ -1235,6 +1326,136 @@
     }
 
     updateYears();
+
+    // ══════════════════════════════════
+    // ── SCAN / DIGITALIZAR LOGIC ──
+    // ══════════════════════════════════
+
+    let scanImageBase64 = null;
+    let scanImageMime = 'image/jpeg';
+
+    const scanCategories = {
+        expense: ['Moradia', 'Alimentação', 'Transporte', 'Saúde', 'Lazer', 'Educação', 'Cartão de Crédito', 'Outros'],
+        income: ['Salário', 'Freelance', 'Investimentos', 'Outros']
+    };
+
+    function populateScanCategories() {
+        const type = document.getElementById('scan-type').value;
+        document.getElementById('scan-category').innerHTML = scanCategories[type].map(c => `<option value="${c}">${c}</option>`).join('');
+    }
+    document.getElementById('scan-type').addEventListener('change', populateScanCategories);
+    populateScanCategories();
+
+    function showScanStep(step) {
+        ['upload','analyzing','confirm','error'].forEach(s => {
+            document.getElementById('scan-step-' + s).classList.toggle('hidden', s !== step);
+        });
+    }
+
+    window.resetScan = function() {
+        scanImageBase64 = null;
+        document.getElementById('scan-preview-wrap').classList.add('hidden');
+        document.getElementById('scan-analyze-btn').classList.add('hidden');
+        document.getElementById('scan-camera-input').value = '';
+        document.getElementById('scan-file-input').value = '';
+        showScanStep('upload');
+    };
+
+    function handleScanFile(file) {
+        if (!file) return;
+        scanImageMime = file.type || 'image/jpeg';
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const dataUrl = e.target.result;
+            scanImageBase64 = dataUrl.split(',')[1];
+            document.getElementById('scan-preview-img').src = dataUrl;
+            document.getElementById('scan-preview-wrap').classList.remove('hidden');
+            document.getElementById('scan-analyze-btn').classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+    }
+
+    document.getElementById('scan-camera-input').addEventListener('change', e => handleScanFile(e.target.files[0]));
+    document.getElementById('scan-file-input').addEventListener('change', e => handleScanFile(e.target.files[0]));
+    document.getElementById('scan-remove-btn').addEventListener('click', resetScan);
+
+    document.getElementById('scan-analyze-btn').addEventListener('click', async () => {
+        if (!scanImageBase64) return;
+        showScanStep('analyzing');
+
+        const prompt = `Você é um assistente que lê documentos financeiros (notas fiscais, cupons, recibos).
+Analise a imagem e extraia:
+1. Valor total (número decimal, ex: 39.40)
+2. Data (formato YYYY-MM-DD, se não encontrar use hoje: ${new Date().toISOString().split('T')[0]})
+3. Descrição curta (ex: "Almoço", "Farmácia", "Supermercado")
+4. Tipo: "expense" ou "income"
+5. Categoria: escolha uma de ["Moradia","Alimentação","Transporte","Saúde","Lazer","Educação","Cartão de Crédito","Outros","Salário","Freelance","Investimentos"]
+6. Texto bruto relevante lido (máximo 200 chars)
+
+Responda SOMENTE em JSON válido, sem markdown, exatamente assim:
+{"amount":0.00,"date":"YYYY-MM-DD","description":"","type":"expense","category":"","rawText":""}`;
+
+        try {
+            const resp = await fetch('https://api.anthropic.com/v1/messages', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    model: 'claude-sonnet-4-20250514',
+                    max_tokens: 1000,
+                    messages: [{
+                        role: 'user',
+                        content: [
+                            { type: 'image', source: { type: 'base64', media_type: scanImageMime, data: scanImageBase64 } },
+                            { type: 'text', text: prompt }
+                        ]
+                    }]
+                })
+            });
+
+            if (!resp.ok) throw new Error('Erro na API: ' + resp.status);
+            const data = await resp.json();
+            const raw = data.content.find(b => b.type === 'text')?.text || '';
+            const clean = raw.replace(/```json|```/g, '').trim();
+            let parsed;
+            try { parsed = JSON.parse(clean); } catch { throw new Error('Não consegui interpretar o documento. Tente uma foto mais nítida.'); }
+
+            document.getElementById('scan-type').value = parsed.type || 'expense';
+            populateScanCategories();
+            document.getElementById('scan-amount').value = parsed.amount || '';
+            document.getElementById('scan-date').value = parsed.date || new Date().toISOString().split('T')[0];
+            document.getElementById('scan-description').value = parsed.description || '';
+            const catSel = document.getElementById('scan-category');
+            for (let opt of catSel.options) { if (opt.value === parsed.category) { catSel.value = parsed.category; break; } }
+            document.getElementById('scan-raw-text').textContent = parsed.rawText || '(sem texto identificado)';
+            document.getElementById('scan-confirm-thumb').src = 'data:' + scanImageMime + ';base64,' + scanImageBase64;
+
+            showScanStep('confirm');
+        } catch (err) {
+            document.getElementById('scan-error-msg').textContent = err.message || 'Erro ao analisar o documento.';
+            showScanStep('error');
+        }
+    });
+
+    document.getElementById('scan-retry-btn').addEventListener('click', resetScan);
+
+    document.getElementById('scan-confirm-btn').addEventListener('click', async () => {
+        if (!currentUser) return;
+        const date = document.getElementById('scan-date').value;
+        const type = document.getElementById('scan-type').value;
+        const category = document.getElementById('scan-category').value;
+        const amount = parseFloat(document.getElementById('scan-amount').value);
+        const description = document.getElementById('scan-description').value;
+        if (!date || !amount || !description) { alert('Preencha todos os campos antes de confirmar.'); return; }
+        const transaction = { userId: currentUser.uid, date, type, category, amount, description, createdAt: new Date().toISOString() };
+        try {
+            const docRef = await addDoc(collection(db, 'transactions'), transaction);
+            transactions.push({ id: docRef.id, ...transaction });
+            updateYears(); updateUI();
+            alert('Lançamento confirmado com sucesso! ✅');
+            resetScan();
+            navigate('transactions');
+        } catch (err) { alert('Erro ao salvar: ' + err.message); }
+    });
 </script>
 </body>
 </html>
